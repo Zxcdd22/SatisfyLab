@@ -107,6 +107,7 @@ function start(){
    dataUrl:'Build/4a620d1ee2b3cd994d324e93f25f4e29.data.unityweb',frameworkUrl:'Build/f433346e71f8a3db871352a7156ccf37.framework.js.unityweb',codeUrl:'Build/73d153c593468fe6392a8291aee6a1cb.wasm.unityweb',
    streamingAssetsUrl:'StreamingAssets',companyName:'SatisfyLab',productName:'SatisfyLab',productVersion:'e774e6cbf1d9',
    autoSyncPersistentDataPath:true,
+   cacheControl:url=>/\/Build\/[a-f0-9]{32}\.(?:data|framework\.js|wasm)\.unityweb$/i.test(new URL(url,document.baseURI).pathname)?'immutable':'no-store',
    devicePixelRatio:Math.min(devicePixelRatio||1,Math.sqrt(2560*1440/pixels)),
    showBanner:(msg,type)=>type==='error'?fail(msg):console.warn(msg)
  };
