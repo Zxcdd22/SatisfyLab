@@ -1,0 +1,9 @@
+Infinite, 3D Head Scan © I-R Entertainment Ltd. / Lee Perry-Smith, Infinite-Realities.
+CC BY 3.0 Unported — https://creativecommons.org/licenses/by/3.0/
+Original source http://www.ir-ltd.net/infinite-3d-head-scan-released
+Based on a work at www.triplegangers.com.
+Geometry from https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+Colour map and license from https://github.com/keijiro/InfiniteScan/tree/master/Assets/InfiniteScan
+Distribution credits — Morgan McGuire, Guedis Cardenas, Keijiro Takahashi.
+SATISFY LAB changes — subdivision, coordinate transform, regenerated normals, in-game procedural shaders, pore overlay and deformation. No endorsement implied.
+Retain this credit and the accompanying InfiniteScanLicense.txt with distributions.

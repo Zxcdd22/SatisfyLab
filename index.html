@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100f1b">
+<title>SatisfyLab</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="Build/50d8817552650fee76aabb83349d4e9d.loader.js" as="script">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#100f1b;color:#fcfafc}
+body{margin:0;overflow:hidden}
+#game,#cover{position:fixed;inset:0;width:100%;height:100%}
+#game{display:block;outline:none;touch-action:none;user-select:none}
+#cover{display:grid;place-items:center;background:radial-gradient(ellipse 50% 70% at 50% 47%,#272039 0%,#161423 60%,transparent 100%),#100f1b;transition:opacity .45s}
+#cover.away{opacity:0;pointer-events:none}
+#cover[hidden],[hidden]{display:none!important}
+main{width:min(78vw,312px);text-align:center;transform:translateY(-2.8vh)}
+#mark{width:min(158px,28vh);filter:drop-shadow(0 16px 38px #a378ff38);animation:float 4s ease-in-out infinite}
+h1{font-size:clamp(36px,8vw,49px);line-height:1.06;letter-spacing:-.058em;font-weight:600;margin:12px 0 min(48px,8vh)}
+h1 span{color:#c3a8f9;font-weight:350}
+.track{height:4px;background:#ffffff1a;border-radius:10px;overflow:hidden}
+#bar{height:100%;transform:scaleX(0);transform-origin:left;transition:transform .26s ease-out;background:linear-gradient(90deg,#9780ff 0%,#dab2fc 65%,#a7efde);border-radius:10px}
+.row{display:flex;align-items:center;justify-content:space-between;color:#c6bfd6;font-size:14px;margin-top:15px;gap:10px;line-height:1.45}
+output{color:#efe7ff;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:white;background:#7952cf;border:0;border-radius:14px;padding:12px 25px}
+button:hover{background:#885cdd}
+#full{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:40px;height:40px;border:1px solid #ffffff24;background:#100e1e8c;border-radius:12px;padding:9px;opacity:.72;transition:opacity .2s;display:grid;place-items:center}
+#full:hover,#full:focus-visible{opacity:1;background:#2d254d}
+#cover.away ~ #full,#cover[hidden] ~ #full{top:auto;bottom:max(12px,env(safe-area-inset-bottom));opacity:.5}
+#cover ~ #full:is(:hover,:focus-visible){opacity:1}
+@media(max-aspect-ratio:1/1){#cover.away ~ #full,#cover[hidden] ~ #full{bottom:max(10vh,env(safe-area-inset-bottom))}}
+#full svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#full[aria-pressed=true] path{d:path("M 9 4 V 9 H 4 M 15 4 V 9 H 20 M 4 15 H 9 V 20 M 20 15 H 15 V 20")}
+footer{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;color:#ada4c2}
+a{color:inherit;text-underline-offset:4px;margin:0 6px}
+@keyframes float{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:420px){footer{display:none}h1{margin:3px 0 15px;font-size:34px}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="SatisfyLab. Enter — продолжить, F10 — настройки"></canvas>
+<div id="cover">
+<main>
+<img id="mark" src="mark.svg" alt="">
+<h1>Satisfy<span>Lab</span></h1>
+<section id="loading">
+<div class="track" role="progressbar" aria-label="Загрузка игры" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+<div class="row"><span id="status">Загрузка игры</span><output>0%</output></div>
+</section>
+<button hidden id="retry">Повторить</button>
+<button hidden id="play">Вернуться в игру</button>
+</main>
+<footer><a href="Credits.txt" target="_blank" rel="noopener">Авторы</a> · <a href="InfiniteScanLicense.txt" target="_blank" rel="noopener">3D-модель</a> · <a href="Inter-OFL.txt" target="_blank" rel="noopener">Inter</a></footer>
+</div>
+<button id="full" aria-label="На весь экран" title="На весь экран" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4V9 M15 4H20V9 M4 15V20H9 M20 15V20H15"/></svg></button>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),canvas=$('#game'),cover=$('#cover'),full=$('#full');
+let failed=false, percent=0;
+function progress(p){
+ if(failed)return;
+ percent=Math.max(percent,Math.round(100*p));
+ $('#bar').style.transform='scaleX('+percent/100+')';
+ $('.track').setAttribute('aria-valuenow',percent);
+ $('output').textContent=percent+'%';
+ if(percent>=90)$('#status').textContent='Подготовка сцены';
+}
+function fail(e){
+ console.error(e);failed=true;cover.hidden=false;cover.classList.remove('away');
+ $('.track').hidden=$('output').hidden=$('#play').hidden=true;
+ $('#status').textContent='Не удалось запустить игру. Проверьте поддержку WebGL 2 и соединение с сетью.';
+ $('#retry').style.marginTop='18px';$('#retry').hidden=false;
+}
+$('#retry').onclick=()=>location.reload();
+function enter(){
+ cover.classList.add('away');canvas.focus({preventScroll:true});
+ setTimeout(()=>{if(cover.classList.contains('away'))cover.hidden=true},500);
+}
+$('#play').onclick=enter;
+window.addEventListener('lab-exit',()=>{
+ cover.hidden=false;cover.classList.remove('away');$('#loading').hidden=true;$('#play').hidden=false;
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+});
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+document.addEventListener('keydown',e=>{
+ if(document.activeElement===canvas && ['F8','F9','F10',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+},true);
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch(e){console.warn(e)}
+ canvas.focus();
+};
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement;
+ full.setAttribute('aria-pressed',String(active));
+ full.title=active?'Выйти из полноэкранного режима':'На весь экран';
+ full.setAttribute('aria-label',full.title);
+});
+function start(){
+ const pixels=Math.max(innerWidth*innerHeight,1);
+ const config={
+   dataUrl:'Build/4a620d1ee2b3cd994d324e93f25f4e29.data.unityweb',frameworkUrl:'Build/f433346e71f8a3db871352a7156ccf37.framework.js.unityweb',codeUrl:'Build/73d153c593468fe6392a8291aee6a1cb.wasm.unityweb',
+   streamingAssetsUrl:'StreamingAssets',companyName:'SatisfyLab',productName:'SatisfyLab',productVersion:'e774e6cbf1d9',
+   autoSyncPersistentDataPath:true,
+   devicePixelRatio:Math.min(devicePixelRatio||1,Math.sqrt(2560*1440/pixels)),
+   showBanner:(msg,type)=>type==='error'?fail(msg):console.warn(msg)
+ };
+ createUnityInstance(canvas,config,p=>progress(Math.min(.99,p))).then(instance=>{
+   if(failed)return;
+   progress(1);requestAnimationFrame(()=>requestAnimationFrame(enter));
+ }).catch(fail);
+}
+const loader=document.createElement('script');
+loader.onload=start;loader.onerror=fail;loader.src='Build/50d8817552650fee76aabb83349d4e9d.loader.js';document.body.append(loader);
+</script>
+</body>
+</html>
